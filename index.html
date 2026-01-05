@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Office Chore Manager</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <h1>Office Chore Manager</h1>
+                <div class="user-info">
+                    <span id="welcomeText"></span>
+                    <button id="logoutBtn" class="btn btn-small btn-secondary">Logout</button>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button id="addChoreBtn" class="btn btn-primary" style="display: none;">+ Add Chore</button>
+                <button id="manageUsersBtn" class="btn btn-secondary" style="display: none;">
+                    Manage Users
+                    <span id="pendingBadge" class="badge" style="display: none;">0</span>
+                </button>
+                <button id="notificationBtn" class="btn btn-secondary">Enable Notifications</button>
+            </div>
+        </header>
+
+        <!-- View Selector -->
+        <div class="view-selector">
+            <button class="view-btn active" data-view="month">Month</button>
+            <button class="view-btn" data-view="week">Week</button>
+            <button class="view-btn" data-view="day">Day</button>
+            <button class="view-btn" data-view="list">List</button>
+        </div>
+
+        <!-- Calendar Navigation -->
+        <div class="calendar-nav">
+            <button id="prevBtn" class="nav-btn">&lt; Prev</button>
+            <h2 id="currentPeriod"></h2>
+            <button id="nextBtn" class="nav-btn">Next &gt;</button>
+            <button id="todayBtn" class="btn btn-small">Today</button>
+        </div>
+
+        <!-- Calendar Views Container -->
+        <div id="calendarContainer" class="calendar-container">
+            <!-- Calendar views will be rendered here -->
+        </div>
+
+        <!-- Chore Details Sidebar -->
+        <div id="choreSidebar" class="sidebar">
+            <div class="sidebar-header">
+                <h3 id="sidebarTitle">Chore Details</h3>
+                <button id="closeSidebar" class="close-btn">&times;</button>
+            </div>
+            <div id="choreDetails" class="sidebar-content">
+                <!-- Chore details will be displayed here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Chore Modal -->
+    <div id="choreModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Add Chore</h3>
+                <span class="close">&times;</span>
+            </div>
+            <form id="choreForm">
+                <div class="form-group">
+                    <label for="choreTitle">Title *</label>
+                    <input type="text" id="choreTitle" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="choreDescription">Description</label>
+                    <textarea id="choreDescription" rows="3"></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="choreDate">Date *</label>
+                        <input type="date" id="choreDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="choreTime">Time</label>
+                        <input type="time" id="choreTime">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="choreAssignee">Assign To</label>
+                        <select id="choreAssignee">
+                            <option value="">Unassigned</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="chorePriority">Priority</label>
+                        <select id="chorePriority">
+                            <option value="low">Low</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="choreStatus">Status</label>
+                    <select id="choreStatus">
+                        <option value="pending" selected>Pending</option>
+                        <option value="in-progress">In Progress</option>
+                        <option value="completed">Completed</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="choreRecurring">
+                        Make this a recurring chore
+                    </label>
+                </div>
+
+                <div id="recurringOptions" class="recurring-options" style="display: none;">
+                    <div class="form-group">
+                        <label for="recurringType">Repeat</label>
+                        <select id="recurringType">
+                            <option value="daily">Daily</option>
+                            <option value="weekly">Weekly</option>
+                            <option value="monthly">Monthly</option>
+                        </select>
+                    </div>
+
+                    <div id="dailyOptions" class="form-group">
+                        <label for="dailyInterval">Every</label>
+                        <input type="number" id="dailyInterval" min="1" value="1" style="width: 60px;"> day(s)
+                    </div>
+
+                    <div id="weeklyOptions" class="form-group" style="display: none;">
+                        <label>Repeat on:</label>
+                        <div class="weekday-selector">
+                            <label><input type="checkbox" value="0"> Sun</label>
+                            <label><input type="checkbox" value="1"> Mon</label>
+                            <label><input type="checkbox" value="2"> Tue</label>
+                            <label><input type="checkbox" value="3"> Wed</label>
+                            <label><input type="checkbox" value="4"> Thu</label>
+                            <label><input type="checkbox" value="5"> Fri</label>
+                            <label><input type="checkbox" value="6"> Sat</label>
+                        </div>
+                    </div>
+
+                    <div id="monthlyOptions" class="form-group" style="display: none;">
+                        <label for="monthlyDay">Day of month:</label>
+                        <input type="number" id="monthlyDay" min="1" max="31" value="1">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="recurringEnd">End Date (optional)</label>
+                        <input type="date" id="recurringEnd">
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" id="deleteChoreBtn" class="btn btn-danger" style="display: none;">Delete</button>
+                    <button type="button" class="btn btn-secondary cancel-btn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- User Management Modal (Super Admin Only) -->
+    <div id="userModal" class="modal">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header">
+                <h3>User Management</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <!-- Pending Users -->
+                <div id="pendingUsersSection" style="margin-bottom: 30px;">
+                    <h4 style="margin-bottom: 15px; color: #ef4444;">Pending Approvals</h4>
+                    <div id="pendingUsersList">
+                        <!-- Pending users will be listed here -->
+                    </div>
+                </div>
+
+                <!-- Approved Users -->
+                <div class="team-list">
+                    <h4>Approved Users</h4>
+                    <ul id="approvedUsersList">
+                        <!-- Approved users will be listed here -->
+                    </ul>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary cancel-btn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="auth.js"></script>
+    <script src="storage.js"></script>
+    <script src="calendar.js"></script>
+    <script src="notifications.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
